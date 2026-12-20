@@ -1,0 +1,7 @@
+.git
+node_modules
+*.cjs
+*.log
+.env*
+**/.DS_Store
+**/*.mjs

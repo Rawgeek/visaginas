@@ -1,0 +1,16 @@
+services:
+  relay:
+    build:
+      context: .
+      target: relay
+    environment:
+      VISAGINAS_RELAY_ADDR: "0.0.0.0:17844"
+      VISAGINAS_RELAY_ORIGIN: "http://127.0.0.1:8080"
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - relay
