@@ -28,6 +28,7 @@ export function connect(name, { onWelcome, onPlayer, onLeave, onObject, onEvent,
   let worldAt = 0;
   let clientAt = null;
   let profileAt = -Infinity;
+  let voiceRequest;
 
   function send(message, frequent = false) {
     if (!ready || socket.readyState !== WebSocket.OPEN) return false;
@@ -47,6 +48,15 @@ export function connect(name, { onWelcome, onPlayer, onLeave, onObject, onEvent,
     claim.resolve(ok);
   }
 
+  function finishVoice(message) {
+    if (!voiceRequest || message && voiceRequest.req !== message.req) return;
+    clearTimeout(voiceRequest.timeout);
+    const {resolve, reject} = voiceRequest;
+    voiceRequest = null;
+    if (message?.url && message.token) resolve({url: message.url, token: message.token});
+    else reject(new Error('Voice unavailable'));
+  }
+
   socket.addEventListener('open', () => {
     if (closing) return;
     const trimmed = Array.from(String(name).trim()).slice(0, 18).join('');
@@ -60,11 +70,12 @@ export function connect(name, { onWelcome, onPlayer, onLeave, onObject, onEvent,
       worldAt = at;
       clientAt = performance.now();
       ready = true;
-      onWelcome?.({ id, players, objects, events });
+      onWelcome?.({ id, players, objects, events, voice: message.voice === true });
       return;
     }
     if (!ready) return;
     switch (message.type) {
+      case 'voice': finishVoice(message); break;
       case 'player': onPlayer?.(message.player); break;
       case 'leave': onLeave?.(message.id); break;
       case 'object': onObject?.(message.object); break;
@@ -74,11 +85,21 @@ export function connect(name, { onWelcome, onPlayer, onLeave, onObject, onEvent,
   });
   socket.addEventListener('close', event => {
     ready = false;
+    finishVoice();
     for (const req of pending.keys()) finishClaim(req, false);
     onClose?.(event);
   });
 
   return {
+    requestVoice() {
+      finishVoice();
+      request = (request % 0xffffffff) + 1;
+      const req = request;
+      return new Promise((resolve, reject) => {
+        voiceRequest = {req, resolve, reject, timeout: setTimeout(finishVoice, 5000)};
+        if (!send({type: 'voice', req})) finishVoice();
+      });
+    },
     pose(p) {
       send({ type: 'pose', pose: wirePose(p) }, true);
     },

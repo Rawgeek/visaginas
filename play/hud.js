@@ -3,6 +3,8 @@ import { gameText, jacketNames, labels, locations as placeLabels } from './game-
 
 const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>`;
 const icons = {
+  microphone: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/>',
+  micOff: '<path d="M9 5a3 3 0 0 1 6 0v6m-6-2v3a3 3 0 0 0 4.5 2.6M5 10v2a7 7 0 0 0 11.9 5M19 13v-3m-7 9v3m-3 0h6M3 3l18 18"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/>',
   sound: '<path d="M3 9v6h4l5 4V5L7 9H3Zm13-.5a5 5 0 0 1 0 7m2.5-9.5a8.5 8.5 0 0 1 0 12"/>',
   mute: '<path d="M3 9v6h4l5 4V5L7 9H3Zm13 1 5 5m0-5-5 5"/>',
@@ -117,6 +119,10 @@ const styles = `
 .vg-play .actions button { padding: 0; }
 .vg-play .actions .lang-picker { pointer-events: auto; }
 .vg-play .actions button[aria-pressed="true"], .vg-play .actions button[aria-expanded="true"] { color: var(--accent); }
+.vg-play .actions [data-action="voice"][aria-pressed="true"] { background: var(--accent); color: #172a29; }
+@media (max-width: 360px) {
+  .vg-play .actions:has([data-action="voice"]:not([hidden])) .lang-picker { display: none; }
+}
 .vg-play .radar {
   position: absolute; top: var(--top); left: var(--left);
   width: clamp(100px, 19vw, 142px); padding: 2px; overflow: hidden;
@@ -217,6 +223,14 @@ const markup = `
     </div>
   </form>
 </dialog>
+<dialog class="join voice-consent" aria-labelledby="vg-voice-title" aria-describedby="vg-voice-note">
+  <h2 id="vg-voice-title" data-text="voiceTitle"></h2>
+  <p id="vg-voice-note" data-text="voiceNote"></p>
+  <div class="join-footer">
+    <button type="button" data-action="voice-cancel" data-text="voiceCancel" autofocus></button>
+    <button type="button" class="primary" data-action="voice-accept" data-text="voiceAccept"></button>
+  </div>
+</dialog>
 <section class="session" data-label="controls" tabindex="-1" hidden>
   <div class="radar panel">
     <canvas width="244" height="244" role="img" data-label="radar"></canvas>
@@ -224,6 +238,7 @@ const markup = `
   <div class="actions panel" role="group" data-label="options">
     <button type="button" data-action="info" data-label="info" aria-expanded="false" aria-controls="vg-play-status">${icon(icons.info)}</button>
     <button type="button" data-action="sound" aria-pressed="false">${icon(icons.sound)}</button>
+    <button type="button" data-action="voice" data-label="voiceStart" aria-pressed="false" hidden>${icon(icons.micOff)}</button>
     <button type="button" data-action="menu" data-label="menu" aria-haspopup="dialog">${icon(icons.menu)}</button>
   </div>
   <div class="status panel" id="vg-play-status" role="region" data-label="info" hidden>
@@ -405,7 +420,7 @@ function rememberName(name) {
   try { localStorage.setItem(nameKey, name); } catch { /* Storage may be disabled. */ }
 }
 
-export function createHUD(ctx, {locations, join, exit, recover, use, mute, profile, zoom}) {
+export function createHUD(ctx, {locations, join, exit, recover, use, mute, toggleVoice, profile, zoom}) {
   const previousFocus = document.activeElement;
   const root = document.createElement('div');
   const sheet = document.createElement('style');
@@ -428,6 +443,7 @@ export function createHUD(ctx, {locations, join, exit, recover, use, mute, profi
   } catch { /* Joining works without storage. */ }
   const alert = dialog.querySelector('[role="alert"]'), submit = dialog.querySelector('[type="submit"]');
   const info = find('[data-action="info"]'), status = find('.status');
+  const mic = find('[data-action="voice"]'), consent = find('.voice-consent');
   const credit = document.querySelector('.tools .credit');
   if (credit) status.append(credit.cloneNode(true));
   if (!zoom) status.querySelector('.keys').dataset.text = 'touchHelp';
@@ -450,6 +466,7 @@ export function createHUD(ctx, {locations, join, exit, recover, use, mute, profi
   let stickId = null, brakeId = null, useId = null, touchX = 0, touchY = 0;
   let noticeTimer, noticeMessage = '', errorMessage = '', action = '', kmh = 0;
   let driving = false, muted = false, profileError = '';
+  let voiceAccepted = false;
 
   function label(element, text) {
     element.setAttribute('aria-label', text);
@@ -574,8 +591,27 @@ export function createHUD(ctx, {locations, join, exit, recover, use, mute, profi
       button.setAttribute('aria-pressed', String(muted));
     }
   }
+  function voiceState(state) {
+    mic.dataset.label = state === 'on' ? 'voiceStop' : state === 'connecting' ? 'voiceAbort' : 'voiceStart';
+    label(mic, t(...labels[mic.dataset.label]));
+    mic.setAttribute('aria-pressed', String(state === 'on'));
+    mic.setAttribute('aria-busy', String(state === 'connecting'));
+    mic.innerHTML = icon(state === 'on' ? icons.microphone : state === 'connecting' ? icons.time : icons.micOff);
+  }
+  on(mic, 'click', () => {
+    if (muted) return notify('voiceMuted');
+    if (voiceAccepted) return toggleVoice();
+    resetInputs();
+    consent.showModal();
+  });
+  on(find('[data-action="voice-cancel"]'), 'click', () => consent.close());
+  on(find('[data-action="voice-accept"]'), 'click', () => {
+    consent.close();
+    voiceAccepted = true;
+    toggleVoice();
+  });
   on(window, 'keydown', event => {
-    if (!active || menu.open || !handled.has(event.code) || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!active || menu.open || consent.open || !handled.has(event.code) || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.code !== 'Escape' && event.target instanceof Element &&
         (event.target.closest('select, input') ||
          event.code === 'Space' && event.target.closest('button:not([data-action="brake"])'))) return;
@@ -681,8 +717,10 @@ export function createHUD(ctx, {locations, join, exit, recover, use, mute, profi
     input,
     resetInputs,
     rememberName,
-    start() {
+    voiceState,
+    start(hasVoice) {
       if (disposed || active) return;
+      mic.hidden = !hasVoice || !navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection;
       active = true;
       dialog.close();
       session.hidden = false;
@@ -731,6 +769,7 @@ export function createHUD(ctx, {locations, join, exit, recover, use, mute, profi
       clearTimeout(noticeTimer);
       listeners.abort();
       unsubscribe();
+      if (consent.open) consent.close();
       if (menu.open) menu.close();
       if (dialog.open) dialog.close();
       root.remove();

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"log"
 	"math"
@@ -80,6 +81,9 @@ type world struct {
 	impacts []impact
 	start   time.Time
 	nextID  uint64
+	voice    *voiceConfig
+	room     string
+	roomUsed bool
 }
 
 func newWorld() *world {
@@ -195,6 +199,9 @@ func (w *world) join(p *peer) {
 	defer w.mu.Unlock()
 	if len(w.peers) == 0 {
 		w.start = time.Now()
+		if w.voice != nil {
+			w.room = "visaginas-" + rand.Text()
+		}
 	}
 	w.nextID++
 	p.id = "p-" + strconv.FormatUint(w.nextID, 36)
@@ -210,6 +217,7 @@ func (w *world) join(p *peer) {
 	}
 	send(p, encode(map[string]any{
 		"type": "welcome", "id": p.id, "at": time.Since(w.start).Seconds(),
+		"voice":   w.voice != nil,
 		"players": players, "objects": objects, "events": append([]impact{}, w.impacts...),
 	}))
 	w.peers[p.id] = p
@@ -226,12 +234,26 @@ func (w *world) publishObject(o object) {
 
 func (w *world) leave(p *peer) {
 	w.mu.Lock()
-	defer w.mu.Unlock()
 	delete(w.peers, p.id)
 	close(p.out)
-	if len(w.peers) == 0 {
+	cfg := w.voice
+	peerID, peerRoom := p.id, p.voiceRoom
+	empty := len(w.peers) == 0
+	var deleteRoomName string
+	if empty {
+		if w.roomUsed {
+			deleteRoomName = w.room
+		}
+		w.room = ""
+		w.roomUsed = false
 		clear(w.objects)
 		w.impacts = nil
+		w.mu.Unlock()
+		if cfg != nil && deleteRoomName != "" {
+			cfg.deleteRoom(deleteRoomName)
+		} else if cfg != nil && peerRoom != "" {
+			cfg.removeParticipant(peerRoom, peerID)
+		}
 		return
 	}
 	for _, o := range w.objects {
@@ -241,9 +263,18 @@ func (w *world) leave(p *peer) {
 		}
 	}
 	w.broadcast(map[string]any{"type": "leave", "id": p.id}, "")
+	w.mu.Unlock()
+	if cfg != nil && peerRoom != "" {
+		cfg.removeParticipant(peerRoom, peerID)
+	}
 }
 
 func (w *world) receive(p *peer, m message) {
+	if m.Type == "voice" {
+		w.mu.Lock()
+		w.handleVoiceRequest(p, m.Req)
+		return
+	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	now := time.Since(w.start).Seconds()

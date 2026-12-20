@@ -1,4 +1,5 @@
 import { createHUD } from './hud.js'
+import { createVoice } from './voice.js'
 import { connect } from './network.js'
 import { createAudio } from './audio.js'
 import { createCharacters } from './character.js'
@@ -45,8 +46,18 @@ export function openGame(ctx) {
   const listeners=new AbortController()
   let cameraScale=1
   const touchOnly=matchMedia('(pointer: coarse) and (hover: none)').matches
+  const voice=createVoice({
+    me,players,requestToken:()=>link.requestVoice(),
+    onState:state=>hud.voiceState?.(state),notify:key=>hud.notify?.(key)
+  })
   const hud=createHUD(ctx,{
-    locations:world.locations,join,recover,exit:()=>exit(),use:()=>{pressed=true},mute:audio.mute,
+    locations:world.locations,join,recover,exit:()=>exit(),use:()=>{pressed=true},
+    toggleVoice:voice.toggle,
+    mute:()=>{
+      const muted=audio.mute()
+      if (muted) voice.stop()
+      return muted
+    },
     profile:(name,skin)=>!!link?.profile(name,skin),
     zoom:touchOnly?null:scale=>{cameraScale=Math.min(1.4,Math.max(.8,scale))}
   })
@@ -86,7 +97,7 @@ export function openGame(ctx) {
             enter()
             occlusion=createOcclusion(ctx)
             active=true
-            hud.start()
+            hud.start(snapshot.voice)
             link.pose(me)
             camera.fov=36
             camera.updateProjectionMatrix()
@@ -102,6 +113,7 @@ export function openGame(ctx) {
         onClose() {
           clearTimeout(timer)
           if (disposed) return
+          voice.stop()
           link=null
           const message='Connection lost. Check your network and join again.'
           if (active) exit(message)
@@ -419,6 +431,7 @@ export function openGame(ctx) {
     const markers=[...visible,...ambient.filter(o=>o.kind==='ped'),
       ...remote.map(p=>({kind:'peer',x:p.x,z:p.z})),
       ...activities.balls.map(b=>({kind:'ball',x:b.x,z:b.z}))]
+    voice.update()
     hud.update({player:me,vehicle,people:players.size,hours,prompt:prompt?.label,markers,t})
     return hours
   }
@@ -426,6 +439,7 @@ export function openGame(ctx) {
   function dispose() {
     if(disposed) return
     disposed=true
+    voice.stop()
     if(active) world.remember(me)
     occlusion?.dispose()
     active=false

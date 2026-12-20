@@ -28,6 +28,8 @@ type peer struct {
 	name        string
 	skin        int
 	lastProfile time.Time
+	lastVoice   time.Time
+	voiceRoom   string
 	pose        *player
 	claims      int
 }
@@ -79,6 +81,7 @@ func readMessage(conn *websocket.Conn) (message, bool) {
 
 func socketHandler(origin string) http.Handler {
 	w := newWorld()
+	w.voice = voiceFromEnv()
 	slots := make(chan struct{}, maxClients)
 	upgrader := websocket.Upgrader{
 		HandshakeTimeout: writeWait,

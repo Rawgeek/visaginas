@@ -1,7 +1,7 @@
 const MAP_URL = new URL('/3d-map/', self.location.origin);
 const CACHE_PREFIX = 'visaginas-community-';
 // Bump for each map shell release and keep the data URLs in sync with index.html.
-const CACHE_VERSION = '2026-12-20.6';
+const CACHE_VERSION = '2026-12-20.7';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const MAP_ASSETS = new Set([
   'gerosios.js',

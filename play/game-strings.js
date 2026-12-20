@@ -16,6 +16,16 @@ export const labels = {
   resume: ['Продолжить', 'Tęsti'],
   recover: ['Выбраться, если застряли', 'Ištrūkti įstrigus'],
   soundSetting: ['Звук', 'Garsas'],
+  voiceTitle: ['Голосовой чат', 'Pokalbiai balsu'],
+  voiceNote: [
+    'Вас услышат игроки рядом с вами в городе, в радиусе 28 м. Чат открытый. Звук передаётся через LiveKit. Нажмите на микрофон ещё раз, чтобы выйти из чата.',
+    'Tave girdės žaidėjai, esantys iki 28 m nuo tavęs žaidime. Pokalbis viešas. Garsas perduodamas per „LiveKit“. Jei nori baigti pokalbį, dar kartą paspausk mikrofoną.',
+  ],
+  voiceCancel: ['Отмена', 'Atšaukti'],
+  voiceAccept: ['Включить', 'Įjungti'],
+  voiceStart: ['Включить голосовой чат с игроками рядом', 'Kalbėtis su netoliese esančiais žaidėjais'],
+  voiceAbort: ['Отменить подключение к голосовому чату', 'Atšaukti jungimąsi prie pokalbio'],
+  voiceStop: ['Микрофон включён. Выйти из голосового чата', 'Mikrofonas įjungtas. Baigti pokalbį'],
   location: ['Место старта', 'Pradžios vieta'],
   back: ['На карту', 'Grįžti į žemėlapį'],
   join: ['Войти в город', 'Įeiti į miestą'],
@@ -69,6 +79,11 @@ export const locations = {
 };
 
 const messages = {
+  voiceMuted: ['Сначала включите звук в игре.', 'Pirmiausia įjunk žaidimo garsą.'],
+  voiceDenied: ['Разрешите доступ к микрофону в настройках браузера.', 'Naršyklės nustatymuose leisk naudoti mikrofoną.'],
+  voiceFailed: ['Не удалось включить голосовой чат. Попробуйте ещё раз.', 'Nepavyko įjungti pokalbio balsu. Bandyk dar kartą.'],
+  voiceBlocked: ['Чтобы включить звук, нажмите на микрофон ещё раз.', 'Kad įjungtum garsą, dar kartą paspausk mikrofoną.'],
+  voiceLost: ['Голосовой чат отключён. Нажмите на микрофон, чтобы вернуться.', 'Pokalbis nutrūko. Jei nori grįžti, paspausk mikrofoną.'],
   'Someone else took that vehicle.': ['Транспорт занял другой игрок.', 'Transporto priemonę užėmė kitas žaidėjas.'],
   'Paddle closer to a dock or shore.': ['Подплывите ближе к причалу или берегу.', 'Priplauk arčiau prieplaukos arba kranto.'],
   'Find space beside the vehicle.': ['Найдите свободное место рядом с транспортом.', 'Rask laisvos vietos šalia transporto priemonės.'],
