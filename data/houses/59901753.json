@@ -1,0 +1,100 @@
+{
+  "way": 59901753,
+  "address": "Sedulinos al. 8",
+  "notes": "Verified from ORT10LT z18, Google Satellite z19/z20 (shadow-lifted north apron and south courtyard), Visagino bustas (30 apts / 2 stairwells / 5 floors), and visaginas.guide Series 111-120K reference photo (DM-Vilties-2_1.jpg). North facade faces service road/parking bays with 2 stairwells, continuous concrete walk, hedges, benches, bins, lamps, and parallel north curb parking. West courtyard edge adds the 5-car perpendicular parking bay seen in both aerials. South courtyard clears facade-clipping pines and restores exact pine/birch/broadleaf mix, sandy playground with sandbox and reddish-brown play structure, benches, clothesline, and SE gravel connector.",
+  "entryAspect": [-0.099, -0.995],
+  "stairCount": 2,
+  "walks": [
+    {
+      "p": [74.0, -627.7, 79.1, -628.2, 111.2, -631.4, 114.6, -630.0, 114.8, -616.5],
+      "w": 2.0,
+      "gravel": false
+    },
+    {
+      "p": [114.5, -612.0, 111.2, -603.0, 103.5, -597.0, 96.8, -594.5],
+      "w": 1.8,
+      "gravel": true
+    }
+  ],
+  "paving": [
+    {
+      "p": [73.0, -638.8, 117.2, -638.8, 117.2, -631.5, 111.2, -631.5, 79.1, -628.3, 73.0, -628.3],
+      "color": "#4a4e54",
+      "lift": 0.25
+    },
+    {
+      "p": [79.4, -625.0, 111.5, -628.2, 111.2, -631.5, 79.1, -628.3],
+      "color": "#b5b0a4",
+      "lift": 0.24
+    },
+    {
+      "p": [113.2, -631.5, 117.2, -631.5, 117.2, -616.5, 113.2, -616.5],
+      "color": "#4a4e54",
+      "lift": 0.25
+    },
+    {
+      "p": [71.0, -603.0, 78.6, -603.0, 78.6, -581.0, 71.0, -581.0],
+      "color": "#4a4e54",
+      "lift": 0.25
+    },
+    {
+      "p": [87.5, -597.5, 96.5, -597.5, 97.5, -584.0, 87.0, -584.0],
+      "color": "#c9ae82",
+      "lift": 0.22
+    }
+  ],
+  "clearTrees": [
+    [92, -606, 18],
+    [96, -594, 13],
+    [92, -647, 11]
+  ],
+  "trees": [
+    {"x": 82.5, "z": -606.5, "kind": 0, "scale": 1.05},
+    {"x": 82.0, "z": -598.5, "kind": 0, "scale": 0.95},
+    {"x": 83.0, "z": -589.5, "kind": 0, "scale": 1.0},
+    {"x": 88.5, "z": -606.0, "kind": 0, "scale": 0.85},
+    {"x": 94.5, "z": -605.0, "kind": 0, "scale": 0.95},
+    {"x": 100.5, "z": -606.0, "kind": 0, "scale": 1.0},
+    {"x": 98.5, "z": -600.0, "kind": 0, "scale": 0.8},
+    {"x": 106.5, "z": -602.5, "kind": 2, "scale": 0.95},
+    {"x": 107.5, "z": -593.5, "kind": 3, "scale": 1.1},
+    {"x": 102.5, "z": -586.0, "kind": 3, "scale": 0.9},
+    {"x": 83.0, "z": -646.5, "kind": 0, "scale": 1.05},
+    {"x": 88.0, "z": -643.5, "kind": 0, "scale": 0.95},
+    {"x": 93.5, "z": -647.5, "kind": 0, "scale": 1.0},
+    {"x": 98.5, "z": -643.0, "kind": 2, "scale": 0.95},
+    {"x": 103.5, "z": -643.5, "kind": 3, "scale": 1.0},
+    {"x": 76.5, "z": -616.0, "kind": 4, "scale": 0.65},
+    {"x": 108.5, "z": -611.5, "kind": 4, "scale": 0.55}
+  ],
+  "parkedCars": [
+    {"x": 85.0, "z": -636.7, "yaw": 1.61},
+    {"x": 92.5, "z": -637.0, "yaw": 1.61},
+    {"x": 100.5, "z": -637.3, "yaw": 1.61},
+    {"x": 75.0, "z": -599.2, "yaw": 1.67},
+    {"x": 75.2, "z": -595.4, "yaw": 1.67},
+    {"x": 75.4, "z": -591.6, "yaw": 1.67},
+    {"x": 75.7, "z": -587.8, "yaw": 1.67},
+    {"x": 76.0, "z": -584.0, "yaw": 1.67}
+  ],
+  "details": [
+    {"type": "hedge", "p": [81.0, -626.1, 84.3, -626.5], "w": 0.7, "h": 0.8, "color": "#4d6b34"},
+    {"type": "hedge", "p": [90.8, -627.1, 99.7, -628.0], "w": 0.7, "h": 0.8, "color": "#4d6b34"},
+    {"type": "hedge", "p": [106.2, -628.7, 109.8, -629.0], "w": 0.7, "h": 0.8, "color": "#4d6b34"},
+    {"type": "flowerbed", "x": 95.2, "z": -628.35, "w": 2.8, "d": 0.7, "yaw": 0.1, "color": "#c85a3d"},
+    {"type": "bench", "x": 91.0, "z": -628.0, "yaw": -3.042},
+    {"type": "bin", "x": 92.5, "z": -628.2, "yaw": 0.1},
+    {"type": "bench", "x": 99.3, "z": -628.9, "yaw": -3.042},
+    {"type": "bin", "x": 97.8, "z": -628.7, "yaw": 0.1},
+    {"type": "lamp", "x": 108.5, "z": -638.5, "h": 5.2},
+    {"type": "lamp", "x": 80.5, "z": -638.0, "h": 5.2},
+    {"type": "lamp", "x": 97.5, "z": -595.5, "h": 5.2},
+    {"type": "sandbox", "x": 91.5, "z": -590.5, "w": 3.4, "d": 3.4, "yaw": 0.1},
+    {"type": "box", "x": 91.5, "z": -595.0, "w": 1.8, "h": 1.7, "d": 1.4, "yaw": 0.1, "color": "#a55342"},
+    {"type": "bench", "x": 95.6, "z": -590.5, "yaw": -1.47},
+    {"type": "bin", "x": 95.8, "z": -588.8, "yaw": 0.1},
+    {"type": "bench", "x": 88.3, "z": -586.2, "yaw": 2.45},
+    {"type": "clothesline", "x": 92.5, "z": -600.5, "yaw": 0.1, "len": 5.2},
+    {"type": "box", "x": 76.2, "z": -624.0, "w": 1.1, "h": 1.2, "d": 0.7, "yaw": 0.1, "color": "#8c9295"}
+  ]
+}

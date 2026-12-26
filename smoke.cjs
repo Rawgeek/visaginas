@@ -26,7 +26,7 @@ async function check(browser, corrupt = false) {
           '$& (window.homeWalls ||= new Map()).set(b.i,walls);')
         .replace('entrancePads.push(pad.flat());',
           '$& (window.approaches ||= []).push({w,t,route,pad});')
-        .replace('window.__diorama = {','window.__diorama = { stairCounts,entryAspects, parked, ikiLot, clockPoint, galleryLevel, civicTiles, civicDay,')
+        .replace('window.__diorama = {','window.__diorama = { stairCounts,entryAspects, parked, ikiLot, clockPoint, galleryLevel, civicTiles, civicDay, civicNight,')
         .replace('function surface(flat, ground, lift, color) {', `
           const grades = new Set(DATA.roads.map(r => ROAD_Y[r.c]));
           const roadPaint = new Map();
@@ -123,7 +123,7 @@ async function check(browser, corrupt = false) {
     // Raycast the rendered terraces. The coarse elevation grid alone
     // cannot reveal an inverted lawn, buried step or missing wall return.
     const { THREE, eastWalk, westWalk, pointInPoly, tapers } = window.__diorama;
-    const {clockPoint,galleryLevel,civicTiles,civicDay}=window.__diorama;
+    const {clockPoint,galleryLevel,civicTiles,civicDay,civicNight}=window.__diorama;
     for (const [id,brand,face] of [[59739058,'bikuva',4],[450520933,'moki',3],[60012756,'police',3],
       [56684184,'norfa',1],[298003501,'norfa',1],[60012519,'norfa',3],[60151713,'maxima',0],
       [60226805,'maxima',0],[594016589,'lidl',5],[59739085,'iki',3],[60151746,'iki',1],[56684205,'iki',16]]) {
@@ -170,9 +170,22 @@ async function check(browser, corrupt = false) {
     const doorstep=get('Entrance paving');
     if(!doorstep?.material.map || !doorstep.geometry.attributes.uv || !get('Fuel forecourts')?.material.map)
       throw new Error('Missing entrance texture');
-    if(stairCounts.size!==243 || [...stairCounts.values()].reduce((n,k)=>n+k,0)!==542)
-      throw new Error('Stairwell register coverage');
+    // Parko 19 contributes six estimated stairwells beyond the register.
+    if(stairCounts.size!==244 || stairCounts.get(40188068)!==6 ||
+       [...stairCounts.values()].reduce((n,k)=>n+k,0)!==548)
+      throw new Error('Stairwell coverage');
     const homes=window.homeWalls;
+    const sedulinosCourt=homes.get(56684206);
+    const inner=[[-29.5,-751.3],[-1.8,-728.9],[-28.1,-696.5],[-56.1,-719.2]];
+    const doors=new Set();
+    for(let i=0;i<3;i++) {
+      const side=sedulinosCourt.find(w=>[w.a,w.c].every(([x,z])=>
+        inner.slice(i,i+2).some(([u,v])=>x===u && z===v)));
+      if(!side?.entries.length) throw Error('Missing Sedulinos 3 courtyard side '+i);
+      for(const t of side.entries) doors.add([i,t].join('/'));
+    }
+    if(doors.size!==9 || sedulinosCourt.flatMap(w=>w.entries).length!==9)
+      throw Error('Sedulinos 3 must have nine courtyard entrances and no others');
     for (const [id,count] of stairCounts)
       if(homes.get(id)?.flatMap(w=>w.entries).length!==count) throw new Error('Stairwell mismatch '+id);
     for(const id of [434854976,1121681686,1456368727])
@@ -237,7 +250,7 @@ async function check(browser, corrupt = false) {
       if(!walls.some(w=>w.entries.length)) throw new Error('No home entrance '+id);
       for(const w of walls) for(const t of w.entries) {
         const n=entryAspects[id];
-        if(n && w.nrm[0]*n[0]+w.nrm[2]*n[1]<.72) throw new Error('Reversed entrance '+id);
+        if(n && w.nrm[0]*n[0]+w.nrm[2]*n[1]<(n[2]??.72)) throw new Error('Reversed entrance '+id);
         if(!byWall.get(w)?.has(t)) throw new Error('Missing landing '+id);
       }
     }
@@ -304,7 +317,8 @@ async function check(browser, corrupt = false) {
         !inBuilding(-558.075,-247.25) || inBuilding(-559.4,-247.25) || inBuilding(-576,-271))
       throw new Error('Tennis practice wall must have a thin footprint and no buildings');
     const windows=window.__diorama.G.f.p;
-    for (const id of [833742565,1468224389,1468285319,243137702,1019999037,619868402]) {
+    for (const id of [833742565,1468224389,1468285319,243137702,1019999037,619868402,
+      243137703,243420297,243420299,660659036,828733303,1019999039,1019999046,1019999049,1025663066]) {
       const b=DATA.buildings.find(b=>b.i===id);
       if (b?.lv!==1 || b.h>4) throw new Error('Multi-storey service building '+id);
       const x=b.p[0], z=b.p[1];
@@ -312,6 +326,18 @@ async function check(browser, corrupt = false) {
         if(Math.abs(windows[i]-x)<.02 && Math.abs(windows[i+2]-z)<.02)
           throw new Error('Residential windows on utility facade '+id);
       }
+    }
+    for (const id of [1525742594,1529401043]) {
+      const b=DATA.buildings.find(b=>b.i===id);
+      if (b?.lv!==1 || b.h>3.2) throw new Error('Oversized recycling kiosk '+id);
+    }
+    if (DATA.buildings.find(b=>b.i===60226830)?.lv!==2) throw new Error('Wrong height on Idilė');
+    for (const name of ['abandoned','abandonedSchool']) {
+      const tile=civicTiles.get(name);
+      if (!tile) throw new Error('Missing dark abandoned tile '+name);
+      const px=civicNight.getImageData(tile.x0+2,tile.y0+2,252,124).data;
+      for (let i=0;i<px.length;i+=4) if (px[i]>0 || px[i+1]>0 || px[i+2]>0)
+        throw new Error('Lit night window on abandoned tile '+name);
     }
     const parkAxis=(x,z,a)=>({point:(u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)]});
     const hall=parkAxis(221.15,-384.25,.084), quay=parkAxis(-433.2,-148.3,.38);
@@ -452,7 +478,8 @@ async function check(browser, corrupt = false) {
     const garages = DATA.buildings.filter(b => b.t === 'garages');
     if (garages.length !== 25 || garages.some(b => b.h > 4.2) ||
         garageMesh.material.emissive.getHex() || garageMesh.material.emissiveMap) throw new Error('Lit or tall garages');
-    if (canopySupports.length !== 7 || inBuilding(854.95, -221)) throw new Error('Blocked or missing pump bays');
+    if (canopySupports.length !== 9 || inBuilding(854.95, -221) || inBuilding(-1362.6, -544.4) || !inBuilding(-1354, -553))
+      throw new Error('Blocked or missing pump bays');
     const stands = scene.children.filter(o => o.name.startsWith('Amphitheatre '));
     if (stands.length !== 3 || stands.some(o => !o.geometry.attributes.position.count)) throw new Error('Missing stands');
     if (trafficFleet.length !== 3 || trafficFleet.some(m => !m.count) ||
@@ -482,14 +509,18 @@ async function check(browser, corrupt = false) {
       }
     }
     const landmarks = ['Bus stop signs', 'Zebra signs', 'Parko blossoms', 'Playground rails',
-      'Parko 12A station', 'Alauša fascia', 'VIADA fascia', 'Visaginas apartment blocks', 'Visaginas public buildings',
-      'Summer grass', 'Sedulinos perennials', 'Parko wings', 'Parko paving', 'City clock',
+      'Parko 12A station', 'Alauša fascia', 'VIADA fascia', 'Saitema fascia', 'Visaginas apartment blocks', 'Visaginas public buildings',
+      'Summer grass', 'Sedulinos perennials', 'Shoreline reeds', 'Parko wings', 'Parko paving', 'City clock',
       'Outdoor pitches', 'Basket and goal nets', 'Landmark / Katinas', 'Landmark / Kankorėžis',
-      'Banga • terrace', 'Irklavimo bazė • gable', 'Irklavimo bazė • kayaks'];
+      'Stadium floodlight lamps', 'Stadium floodlight beams', 'Practice pitch floodlight lamps',
+      'Tennis floodlight lamps', 'Tennis floodlight beams', 'Parko Vytis flag',
+      'Banga • terrace', 'Irklavimo bazė • gable', 'Irklavimo bazė • kayaks',
+      'Šventosios Trejybės sentikių maldos cerkvė • walls and roofs'];
     for (const name of landmarks) {
       const obj = get(name);
       if (!obj?.geometry?.attributes.position.count || obj.count === 0) throw new Error('Missing ' + name);
     }
+    if ((get('Shoreline reeds')?.count || 0) < 100) throw new Error('Too few shoreline reeds');
     const artwork = pins.length;
     const cupolas = scene.children.filter(o => o.name.endsWith(' • cupolas')).length;
     const selected = el('places').value;
@@ -507,7 +538,7 @@ async function check(browser, corrupt = false) {
       throw Error('Viewer icons or localized place names failed to restore');
     if (!get('City clock').material.map) throw new Error('Missing digital display');
     const names = [...el('places').options].map(o => o.value);
-    if (!['banga','rowing','parko','clock','cinema','ezerynas','gintarelis'].every(name=>names.includes(name)))
+    if (!['banga','rowing','parko','clock','cinema','ezerynas','gintarelis','letters'].every(name=>names.includes(name)))
       throw new Error('Missing Parko camera stops');
     for (const name of names) {
       flyTo(name, true);
@@ -591,6 +622,9 @@ async function check(browser, corrupt = false) {
     }
     flyTo('station', true);
     const day = el('clockReadout').textContent;
+    if (get('Stadium floodlight beams').visible || get('Tennis floodlight beams').visible ||
+        get('Stadium floodlight lamps').material.color.r > 1.0)
+      throw new Error('Sports floodlights stayed on in daylight');
     el('nextView').click();
     const jumped = el('places').value;
     el('labelsBtn').click();
@@ -598,6 +632,10 @@ async function check(browser, corrupt = false) {
     qa();
     setTime(23.25);
     next();
+    if (!get('Stadium floodlight beams').visible || !get('Tennis floodlight beams').visible ||
+        !(get('Stadium floodlight lamps').material.color.r > 1.2) ||
+        !(get('Stadium floodlight beams').material.uniforms.uOpacity.value > 0.05))
+      throw new Error('Sports floodlights failed to illuminate at night');
     const night = el('clockReadout').textContent;
     const off = !sim.lakeTraffic.group.visible && el('labels').style.display === 'none' && el('trafficBtn').ariaPressed === 'false';
     const heights = el('legend').style.display === 'block';
@@ -629,7 +667,7 @@ async function check(browser, corrupt = false) {
   assert.ok(info.views >= 30);
   assert.equal(info.flights, 43);
   assert.equal(info.artwork, 20);
-  assert.equal(info.cupolas, 2);
+  assert.equal(info.cupolas, 3);
   assert.equal(info.selected, 'station');
   assert.equal(info.jumped, 'crane');
   assert.equal(info.day, '14:00 · День');

@@ -19,6 +19,6 @@ COPY index.html gerosios.js locale.js location.js sw.js ./
 COPY play/*.js ./play/
 COPY vendor/three-0.170.0/ ./vendor/three-0.170.0/
 COPY vendor/livekit-client-2.26.3/ ./vendor/livekit-client-2.26.3/
-COPY data/canopy.json data/city.json data/courtyards.json data/terrain.json ./data/
+COPY data/canopy.json data/city.json data/courtyards.json data/house_overrides.json data/terrain.json ./data/
 COPY LICENSE DATA.md ./
 RUN chmod -R a+rX /srv/3d-map

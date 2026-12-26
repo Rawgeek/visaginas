@@ -127,6 +127,12 @@ async function main() {
         assert.equal(response.status(),200)
         assert.ok(response.fromServiceWorker())
         await ready(page)
+        const houses = await page.evaluate(async () => {
+          const entry = performance.getEntriesByType('resource').find(r => r.name.includes('/data/house_overrides.json?'))
+          const response = await fetch(entry.name)
+          return Object.keys((await response.json()).houses).length
+        })
+        assert.equal(houses,10)
         assert.equal(page.url(),link)
         assert.equal(await page.evaluate(() => document.documentElement.lang),'lt')
         assert.equal(await page.locator('#places').inputValue(),!preset || preset==='unknown' ? 'overview' : preset)

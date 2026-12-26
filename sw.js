@@ -1,11 +1,11 @@
 const MAP_URL = new URL('/3d-map/', self.location.origin);
 const CACHE_PREFIX = 'visaginas-community-';
 // Bump for each map shell release and keep the data URLs in sync with index.html.
-const CACHE_VERSION = '2026-12-20.7';
+const CACHE_VERSION = '2026-12-26.2';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
 const MAP_ASSETS = new Set([
   'gerosios.js',
-  'locale.js',
+  'locale.js?v=47b30d69',
   'location.js',
   'vendor/three-0.170.0/three.module.min.js',
   'vendor/three-0.170.0/addons/controls/OrbitControls.js',
@@ -13,6 +13,7 @@ const MAP_ASSETS = new Set([
   'data/city.json?v=e61b450c',
   'data/terrain.json?v=b740b901',
   'data/courtyards.json?v=d0d431cb',
+  'data/house_overrides.json?v=72fe2fca',
   'data/canopy.json?v=3653a396',
 ].map((path) => new URL(path, MAP_URL).href));
 

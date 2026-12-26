@@ -12,6 +12,10 @@ The map uses a local projection centered at 55.5925° N, 26.425° E. Coordinates
 
 The bus uses road IDs and stop positions from the OpenStreetMap data in this repository. The route and stop arrays in play/transit.js share the same ODbL terms. Stop names follow local usage. The clockwise circuit and timetable are for gameplay.
 
+The ODbL also covers the house records in `data/houses/` and the combined `data/house_overrides.json`. They supplement building outlines with details such as paths and courtyard entrances. Door spacing and some stairwell counts are estimates. The public viewer uses markers for artworks.
+
+Run `python3 tools/build_house_overrides.py` after editing a record. Update the first eight characters of the file's SHA-256 in `index.html` and `sw.js` and bump the service worker cache version. Run the same command with `--check` to verify the combined file.
+
 ## Visual references
 
 The reconstruction uses [NŽT ORT10LT orthophotography](https://www.geoportal.lt/) and local photographs as visual references. For example, the Gerosios Vilties area follows a [municipal plan](https://www.visaginas.lt/doclib/mbq61jc0upf97dhazffvaaeg6cgpvdus#page=1), an [aerial photo](https://photos.visaginas.guide/uploads/viktor-kalinin-2020.jpg) and [school photographs](https://vgvp.lt/lt/naujienos/renginiai/2026/09/rugsejo-1-oji-visagino-gerosios-vilties-progimnazijoje). Building details, routes and elevations are approximations. The repository includes no source photos or scans. The viewer marks the sites of public artworks with generic pins. The city clock uses a plain digital sign.

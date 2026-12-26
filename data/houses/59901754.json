@@ -1,0 +1,61 @@
+{
+  "way": 59901754,
+  "address": "Sedulinos al. 10",
+  "notes": "Series 120K-024, 9 floors (h=26.7m), 2 staggered sections / 2 north-facing stairwells verified on ORT10LT z18, Google Satellite z20, and visaginas.guide/serija-111-120k (DM-Vilties-2_1.jpg). South facade has balconies overlooking mature Scots pines (left to Parko g. 13 south of path 1548813777 to avoid cross-parcel overlap). Added missing north asphalt parking lot (9 perpendicular bays, clear of north pedestrian paths), north concrete entrance apron & sidewalk connecting west service road to east footway, courtyard lamps, benches, bins, foundation hedges/flowerbeds, bollards at the path curb cut, north-triangle spruce/broadleaf/shrub, and NW deciduous tree.",
+  "entryAspect": [-0.082, -0.997],
+  "stairCount": 2,
+  "walks": [
+    {
+      "p": [123.7, -647.5, 127.5, -646.9, 136.8, -647.1, 148.0, -645.7, 159.2, -644.9, 167.3, -647.2],
+      "w": 2.0,
+      "gravel": false
+    }
+  ],
+  "paving": [
+    {
+      "p": [126.5, -660.2, 162.0, -661.6, 163.8, -650.2, 160.3, -649.2, 126.5, -648.5],
+      "color": "#4a4e54",
+      "lift": 0.25
+    },
+    {
+      "p": [127.0, -648.5, 160.5, -649.2, 164.5, -649.8, 173.8, -647.2, 173.0, -643.8, 170.5, -641.2, 158.8, -642.5, 148.2, -643.2, 136.9, -644.6, 127.5, -644.2],
+      "color": "#b5b0a4",
+      "lift": 0.24
+    }
+  ],
+  "clearTrees": [
+    [145.0, -655.0, 16.0]
+  ],
+  "trees": [
+    { "x": 121.5, "z": -657.5, "kind": 3, "scale": 0.92 },
+    { "x": 142.8, "z": -666.0, "kind": 1, "scale": 0.68 },
+    { "x": 152.5, "z": -664.6, "kind": 3, "scale": 0.72 },
+    { "x": 156.8, "z": -664.8, "kind": 4, "scale": 0.62 }
+  ],
+  "parkedCars": [
+    { "x": 129.4, "z": -656.8, "yaw": 0.08 },
+    { "x": 132.0, "z": -657.0, "yaw": 0.08 },
+    { "x": 144.1, "z": -656.4, "yaw": 0.08 },
+    { "x": 146.6, "z": -656.6, "yaw": 3.22 },
+    { "x": 149.1, "z": -656.9, "yaw": 0.08 },
+    { "x": 151.6, "z": -657.1, "yaw": 0.08 },
+    { "x": 154.1, "z": -657.3, "yaw": 3.22 },
+    { "x": 156.6, "z": -657.6, "yaw": 0.08 },
+    { "x": 159.1, "z": -657.8, "yaw": 3.22 }
+  ],
+  "details": [
+    { "type": "lamp", "x": 137.0, "z": -660.2, "h": 5.2 },
+    { "type": "lamp", "x": 161.2, "z": -660.8, "h": 5.2 },
+    { "type": "lamp", "x": 169.8, "z": -645.2, "h": 5.2 },
+    { "type": "bollard", "x": 133.9, "z": -659.8 },
+    { "type": "bollard", "x": 137.8, "z": -660.1 },
+    { "type": "bench", "x": 139.0, "z": -644.3, "yaw": 0.08 },
+    { "type": "bin", "x": 137.7, "z": -644.2, "yaw": 0.08 },
+    { "type": "bench", "x": 161.2, "z": -642.2, "yaw": 0.08 },
+    { "type": "bin", "x": 159.9, "z": -642.1, "yaw": 0.08 },
+    { "type": "hedge", "p": [129.6, -644.3, 133.0, -644.6], "w": 0.55, "h": 0.75, "color": "#4b6932" },
+    { "type": "hedge", "p": [149.2, -642.1, 154.6, -642.6], "w": 0.55, "h": 0.75, "color": "#4b6932" },
+    { "type": "flowerbed", "x": 134.8, "z": -645.0, "w": 2.0, "d": 0.75, "yaw": 0.08, "color": "#c94c42" },
+    { "type": "flowerbed", "x": 156.6, "z": -643.0, "w": 2.2, "d": 0.75, "yaw": 0.08, "color": "#d48a3b" }
+  ]
+}
